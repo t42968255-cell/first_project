@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบยืม-คืนอุปกรณ์ แผนกช่างก่อสร้าง</title>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{--bp:#17375E;--bp2:#0E2440;--paper:#EEF0EB;--card:#fff;--acc:#E4572E;--ok:#1F8A70;--bad:#C0392B;--ink:#1B2430;--mut:#5B6776;--line:#D9DDD6}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Prompt',system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.5;padding-bottom:90px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--bp2);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top b{font-weight:600}.top a{color:#c9d6e8;font-size:14px;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:18px}
+.wrap.wide{max-width:1040px}
+.hero{background:var(--bp);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;color:#fff;border-radius:20px 20px 20px 4px;padding:34px 22px 26px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:600;line-height:1.2}
+.hero p{color:#c9d6e8;margin:8px 0 26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.big{border-radius:14px;padding:26px 18px;text-align:left;color:#fff;display:flex;flex-direction:column;gap:4px;min-height:150px;justify-content:flex-end;transition:transform .15s}
+.big:active{transform:scale(.97)}
+.big b{font-size:26px;font-weight:600}.big span{font-size:14px;opacity:.9}
+.b1{background:var(--acc)}.b2{background:var(--ok)}
+.foot{text-align:center;margin-top:22px;font-size:14px;color:var(--mut)}.foot a{cursor:pointer;text-decoration:underline}
+h2{font-size:26px;font-weight:600;margin:6px 0 14px}h3{font-size:18px;margin:22px 0 10px}
+.back{color:var(--bp);font-size:15px;cursor:pointer;display:inline-block;margin-bottom:4px}
+.panel{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.fields{display:grid;gap:12px}
+@media(min-width:640px){.fields{grid-template-columns:1.4fr 1fr 1fr}.fields.f4{grid-template-columns:1fr 1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
+input,select{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font-size:16px;width:100%}
+input:focus,select:focus{border-color:var(--bp);outline:none}
+.search{margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{padding:11px 20px;min-height:44px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:15px}
+.chip.on{background:var(--bp);color:#fff;border-color:var(--bp)}
+.chips-l{font-size:13px;font-weight:500;margin:12px 0 5px}.chips-l.loc{color:#17375E}.chips-l.typ{color:#176B56}
+.chips.loc .chip{background:#EAF0F8;border-color:#C7D5E8;color:#17375E}.chips.loc .chip.on{background:#17375E;border-color:#17375E;color:#fff}
+.chips.typ .chip{background:#E4F4EE;border-color:#B7DFD1;color:#176B56}.chips.typ .chip.on{background:#1F8A70;border-color:#1F8A70;color:#fff}
+.chip.s-av{background:#E4F4EE;border-color:#B7DFD1;color:#176B56}.chip.s-av.on{background:#1F8A70;border-color:#1F8A70;color:#fff}
+.chip.s-bor{background:#FDEEE8;border-color:#F4C9BA;color:#A8391A}.chip.s-bor.on{background:#E4572E;border-color:#E4572E;color:#fff}
+.chip.s-over{background:#FBE3DC;border-color:#EFB3A6;color:#9B2D20}.chip.s-over.on{background:#C0392B;border-color:#C0392B;color:#fff}
+.shelf{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:600;color:var(--bp)}
+.shelf i{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--bp) 0 6px,transparent 6px 10px);opacity:.35}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tool{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:88px}
+.tool small{color:var(--mut);font-size:12px}.tool b{font-weight:500;line-height:1.3}.tool em{font-style:normal;font-size:13px;color:var(--ok);margin-top:auto}
+.tool.sel{border-color:var(--acc);background:#FFF3EE;box-shadow:inset 0 0 0 1.5px var(--acc)}.tool.sel em{color:var(--acc)}
+.tool:disabled{background:#E6E8E3;opacity:.75;cursor:not-allowed}.tool:disabled em{color:var(--mut)}
+.tool.off{background:#E6E8E3;opacity:.75}.tool.off em{color:var(--mut)}
+.stepper{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}.stepper button{width:44px;height:44px;border-radius:12px;background:var(--bp);color:#fff;font-size:24px;line-height:1}.stepper b{min-width:30px;text-align:center;font-size:20px;font-weight:600}.stepper span{font-size:13px;color:var(--mut)}
+.units{margin:-2px 0 10px 14px;border-left:3px solid var(--line);padding-left:10px}.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:6px;font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bp2);color:#fff;padding:12px 18px;display:none;align-items:center;justify-content:space-between;z-index:5}
+.btn{background:var(--acc);color:#fff;border-radius:10px;padding:11px 22px;font-weight:600}
+.btn.alt{background:var(--bp)}.btn.sm{padding:9px 14px;min-height:38px;font-size:14px;font-weight:500}.btn.red{background:var(--bad)}
+.panel .btn{margin-top:12px}
+.empty{text-align:center;color:var(--mut);padding:26px}
+.loan{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px;margin-top:10px;cursor:pointer}
+.loan input{width:22px;height:22px;accent-color:var(--ok)}
+.loan small{display:block;color:var(--mut);font-size:13px}
+.tag.code{background:#E3E9F2;color:var(--bp)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#FBE3DC;color:var(--bad);font-weight:500}
+.done{text-align:center;padding:50px 20px}.done .ck{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;font-size:46px;line-height:84px;margin:0 auto 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin-bottom:16px;border-bottom:2px solid var(--line)}
+.tabs button{padding:12px 16px;min-height:44px;white-space:nowrap;color:var(--mut);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--bp);border-color:var(--acc)}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-left:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:12px;padding:14px;border:1px solid var(--line);border-left:5px solid var(--bp)}
+.stat b{font-size:30px;font-weight:600;display:block;line-height:1.1}.stat span{font-size:13px;color:var(--mut)}
+.two-col{display:grid;gap:14px}@media(min-width:760px){.two-col{grid-template-columns:1fr 1.3fr}}
+.donut{position:relative;max-width:230px;margin:0 auto}.donut text{text-anchor:middle}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.bars{display:grid;gap:12px}.bar-row small{display:flex;justify-content:space-between;font-size:14px}
+.track{height:12px;border-radius:6px;background:#E3E6E0;overflow:hidden;margin-top:4px;display:flex}.track i{display:block;height:100%}
+.tbl{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#F4F5F1;text-align:left;padding:10px 12px;font-weight:600;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:500}.late{color:var(--bad);font-weight:500}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.row small{color:var(--mut);display:block;font-size:12px}
+.addf{display:grid;gap:10px}@media(min-width:640px){.addf{grid-template-columns:repeat(3,1fr);align-items:end}.addf .btn{margin:0;grid-column:1/-1}}
+.pill{font-size:12px;font-weight:500;padding:3px 11px;border-radius:99px;white-space:nowrap}
+.pill.av{background:#DDF1EA;color:var(--ok)}.pill.bor{background:#FCE6DE;color:#B8431F}.pill.over{background:#F8DAD6;color:var(--bad)}
+.warn{background:#FFF3CD;color:#7a5b00;padding:10px 16px;font-size:14px;text-align:center}
+#toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-90px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;z-index:20;transition:transform .25s;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:420px){.big{min-height:120px;padding:18px 14px}.big b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* แถบแจ้งเตือน / แผงติดตาม */
+.alertbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:15px;background:#FFF3CD;color:#7a5b00;border:1px solid #F0DC9A}
+.alertbar.bad{background:#FBE3DC;color:#9B2D20;border-color:#EFB3A6}
+.alertbar.good{background:#DDF1EA;color:#176B56;border-color:#B7DFD1}
+.alertbar button{background:rgba(0,0,0,.12);border-radius:8px;padding:6px 14px;font-weight:500;font-size:14px}
+.trk{border-left:5px solid var(--acc);background:#fff;border-radius:12px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px;margin-top:10px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.trk.over{border-left-color:var(--bad);background:#FFF8F6}
+.trk small{display:block;color:var(--mut);font-size:13px}
+.rbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.rbar label{flex:0 0 190px}
+#rpt{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body>*:not(#rpt){display:none!important}
+ body{background:#fff;padding:0;min-height:0}
+ #rpt{display:block;color:#000;font-size:12px;line-height:1.45}
+ #rpt h1{font-size:20px;margin:0 0 2px}#rpt h2{font-size:15px;margin:16px 0 6px}
+ #rpt .meta{color:#444;margin-bottom:10px}
+ #rpt .sum{display:flex;gap:8px;margin-bottom:6px}
+ #rpt .sum div{flex:1;border:1px solid #999;border-radius:6px;padding:6px 8px}
+ #rpt .sum b{display:block;font-size:20px;line-height:1.1}
+ #rpt table{width:100%;border-collapse:collapse;font-size:11.5px}
+ #rpt th,#rpt td{border:1px solid #999;padding:4px 6px;vertical-align:top;text-align:left}
+ #rpt th{background:#E8EAE4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #rpt tr{break-inside:avoid}
+ #rpt .full{color:#14684F;font-weight:600}#rpt .part{color:#B8431F;font-weight:600}#rpt .none{color:#C0392B;font-weight:600}
+ #rpt .sign{display:flex;gap:40px;margin-top:40px}#rpt .sign div{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="top"><b>แผนกช่างก่อสร้าง</b><a onclick="go('home')">หน้าแรก</a></div>
+<div id="warn"></div>
+<main id="app" class="wrap"></main>
+<div class="bar" id="bar"></div>
+<div id="toast"></div>
+<div id="rpt"></div>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCC5AZy5AjfSJvUbNsFVdAN-w98tubvYwc",
+  authDomain: "myfrist-project-dacd4.firebaseapp.com",
+  projectId: "myfrist-project-dacd4",
+  storageBucket: "myfrist-project-dacd4.firebasestorage.app",
+  messagingSenderId: "950956327967",
+  appId: "1:950956327967:web:91f6b3677affbe75a6012a",
+  measurementId: "G-QR3GGREL0Q"
+};
+const DUE_DAYS = 3;         // วันที่คืนเริ่มต้นในฟอร์ม (กี่วันนับจากวันนี้)
+const MAX_DAYS = 30;        // ยืมได้นานสุดกี่วัน
+const CLOSE_TIME = '16:30';  // เลยเวลานี้แล้วยังมีของที่ยืมวันนี้ไม่คืน → แถบแจ้งเตือนเป็นสีแดง
+const LOC_SUGGEST = ['ห้องเก็บของ 1','ห้องเก็บของ 2','ตู้เก็บของ','โกดัง'];   // ตัวอย่างสถานที่เก็บ (พิมพ์ชื่อใหม่เองได้)
+const LOC = v => /^[A-Z]$/.test(v) ? 'ชั้น ' + v : v;   // ข้อมูลเก่าที่เก็บเป็นตัวอักษร A-E แสดงเป็น "ชั้น A"
+const locs = () => [...new Set(tools.map(t => t.shelf).filter(Boolean))].sort((a,b) => a.localeCompare(b,'th',{numeric:true}));
+
+/* ===== เริ่มต้น Firebase (แสดงหน้าเว็บก่อน แล้วโหลด SDK ตามหลัง) ===== */
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const configured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+let db = null, FV = null, TS = null, auth = null, loaded = false, fresh = false, slow = false, authP = null;
+function loadScript(u){
+  return new Promise((res, rej) => { const el = document.createElement('script'); el.src = u; el.async = false; el.onload = res; el.onerror = () => rej(new Error(u)); document.head.appendChild(el); });
+}
+function ensureAuth(){   // โหลดระบบล็อกอินเฉพาะตอนเจ้าหน้าที่ใช้ (ผู้ใช้ทั่วไปไม่ต้องโหลด)
+  if (!authP) authP = loadScript(SDK + 'firebase-auth-compat.js').then(() => {
+    auth = firebase.auth();
+    return new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
+  });
+  return authP;
+}
+const CK = 'tl_tools_v1';
+function readCache(){ try { const a = JSON.parse(localStorage.getItem(CK) || 'null'); return Array.isArray(a) && a.length ? a : null; } catch(e){ return null; } }
+function saveCache(){
+  try { localStorage.setItem(CK, JSON.stringify(tools.map(t => ({id:t.id, name:t.name, code:t.code, unit:t.unit, type:t.type, shelf:t.shelf, status:t.status, dueAt: t.dueAt && t.dueAt.toMillis ? t.dueAt.toMillis() : t.dueAt || null})))); } catch(e){}
+}
+function startFirebase(){
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore(); FV = firebase.firestore.FieldValue; TS = firebase.firestore.Timestamp;
+  try { db.settings({experimentalAutoDetectLongPolling: true, merge: true}); } catch(e){}   // ช่วยให้เชื่อมต่อบนเครือข่ายมือถือที่ไม่เสถียรได้ไวขึ้น
+  db.enablePersistence({synchronizeTabs:true}).catch(() => {});   // เก็บข้อมูลไว้ในเครื่อง เปิดครั้งต่อไปขึ้นทันที
+  db.collection('tools').orderBy('name').onSnapshot(s => {
+    tools = s.docs.map(d => ({id:d.id, ...d.data()}));
+    if (!(s.empty && s.metadata.fromCache)) loaded = true;
+    if (!s.metadata.fromCache) { fresh = true; saveCache(); }
+    refresh();
+  }, e => { loaded = true; refresh(); toast('โหลดอุปกรณ์ไม่ได้: ' + e.message); });
+}
+if (configured) {
+  Promise.all([loadScript(SDK + 'firebase-app-compat.js'), loadScript(SDK + 'firebase-firestore-compat.js')]).then(startFirebase)
+    .catch(() => { loaded = true; refresh(); toast('เชื่อมต่อไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า'); });
+  setTimeout(() => { if (!loaded) { slow = true; refresh(); } }, 8000);
+} else {
+  document.getElementById('warn').innerHTML = '<div class="warn">ยังไม่ได้ตั้งค่า Firebase กรุณาใส่ค่าใน firebaseConfig ที่ต้นสคริปต์</div>';
+}
+
+/* ===== สถานะ ===== */
+let tools = [], history = [], view = 'home', tab = 'dash', shelfF = 'all', q = '', hq = '', dvF = 'all', typeF = 'all';
+let selQ = {}, openG = new Set();
+let selected = new Set(), loans = [], selR = new Set(), unsubH = null, doneTimer = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toD = t => t && t.toDate ? t.toDate() : t ? new Date(t) : null;
+const ms = t => { const d = toD(t); return d ? d.getTime() : 0; };
+const fmt = t => { const d = toD(t); return d ? d.toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '-'; };
+const fmtD = t => { const d = toD(t); return d ? d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}) : '-'; };
+const dateStr = n => { const x = new Date(Date.now() + n*864e5); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0'); };
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),3200); }
+function need(){ if(!configured){ toast('ยังไม่ได้ตั้งค่า Firebase'); return false; } if(!db){ toast('กำลังเชื่อมต่อ กรุณารอสักครู่แล้วลองอีกครั้ง'); return false; } return true; }
+const UNITS = ['ชิ้น','อัน','ชุด','คู่','เครื่อง','ม้วน','ตัว'];
+const UNIT_RULES = [
+ ['ชุด',['ชุด','นั่งร้าน']],
+ ['เครื่อง',['เครื่อง','สว่าน','ปั๊ม','เจียร','เชื่อม','บดอัด','เลเซอร์','กบไสไม้','แท่นตัด','จิ๊กซอว์','วงเดือน']],
+ ['เส้น',['สาย','เชือก']],
+ ['เครื่อง',['ไฟฟ้า','แบตเตอรี่']],
+ ['ตลับ',['ตลับเมตร']],
+ ['ม้วน',['เทป']],
+ ['คู่',['ถุงมือ','รองเท้า','ถุงเท้า']],
+ ['คัน',['รถ']],
+ ['ใบ',['หมวก','ถัง','กะละมัง','กระบะ','ตะกร้า','ถาด','ใบมีด']],
+ ['ตัว',['บันได','แม่แรง','โต๊ะ','เก้าอี้','เสื้อ']],
+ ['ผืน',['ผ้า','ตาข่าย']],
+ ['แผ่น',['แผ่น']],
+ ['กล่อง',['กล่อง']],
+ ['ด้าม',['ไขควง']],
+ ['เล่ม',['เลื่อย','มีด','จอบ','เสียม','พลั่ว','คัตเตอร์']],
+ ['ลูก',['ลูกดิ่ง','ลูกกลิ้ง']],
+ ['อัน',['ค้อน','ประแจ','คีม','เกรียง','สกัด','ตะไบ','สิ่ว','ไม้บรรทัด','ฉาก','ระดับน้ำ','แปรง','ไม้ปาด']]
+];
+function guessUnit(name){
+  name = String(name || '');
+  for (const [u, ks] of UNIT_RULES) if (ks.some(k => name.includes(k))) return u;
+  return 'ชิ้น';
+}
+const TYPES = ['เครื่องมือช่างมือ','เครื่องมือไฟฟ้า','เครื่องมือวัดและทำระดับ','อุปกรณ์ความปลอดภัย','นั่งร้านและบันได','อุปกรณ์งานปูน','อื่นๆ'];
+const TYPE_RULES = [
+ ['เครื่องมือไฟฟ้า',['ไฟฟ้า','สว่าน','เจียร','ปั๊ม','เชื่อม','บดอัด','วงเดือน','จิ๊กซอว์','แบตเตอรี่','เครื่องตัด','เครื่องเจาะ','เครื่องขัด','เครื่องผสม']],
+ ['เครื่องมือวัดและทำระดับ',['ตลับเมตร','เทปวัด','สายวัด','ระดับน้ำ','ลูกดิ่ง','ฉาก','ไม้บรรทัด','เลเซอร์','เมตร']],
+ ['อุปกรณ์ความปลอดภัย',['หมวก','ถุงมือ','รองเท้า','แว่น','หน้ากาก','เสื้อ','ที่อุดหู','ที่ครอบหู','นิรภัย']],
+ ['นั่งร้านและบันได',['นั่งร้าน','บันได']],
+ ['อุปกรณ์งานปูน',['เกรียง','ปูน','ถัง','กระบะ','กะละมัง','ลูกกลิ้ง','แปรง','รถเข็น','จอบ','เสียม','พลั่ว','ตะแกรง']],
+ ['เครื่องมือช่างมือ',['ค้อน','ประแจ','คีม','ไขควง','สกัด','ตะไบ','สิ่ว','เลื่อย','มีด','คัตเตอร์','แม่แรง','ชุดเครื่องมือ']]
+];
+function guessType(name){
+  name = String(name || '');
+  for (const [t, ks] of TYPE_RULES) if (ks.some(k => name.includes(k))) return t;
+  return 'อื่นๆ';
+}
+const allTypes = () => [...new Set([...TYPES, ...tools.map(TY)])];
+let unitManual = false, typeManual = false;
+function autoUnit(){
+  const n = $('#tn').value;
+  if (!unitManual && $('#tu')) $('#tu').value = guessUnit(n);
+  if (!typeManual && $('#tt')) $('#tt').value = guessType(n);
+}
+const U = t => t.unit || guessUnit(t.name), C = t => t.code || '-', TY = t => t.type || guessType(t.name);
+const Back = () => `<a class="back" onclick="go('home')">กลับหน้าแรก</a>`;
+
+/* ===== ดึงข้อมูลแบบ Realtime ===== */
+function subHistory(){
+  if (!configured || unsubH) return;
+  unsubH = db.collection('history').orderBy('borrowedAt','desc').limit(300).onSnapshot(s => {
+    history = s.docs.map(d => ({id:d.id, ...d.data()})); refresh();
+  }, e => toast('โหลดประวัติไม่ได้: ' + e.message));
+}
+
+/* ===== นำทาง ===== */
+function go(v, t){
+  if (v === 'admin' && !(auth && auth.currentUser)) v = 'login';
+  clearTimeout(doneTimer);
+  if (v !== 'admin' && v !== 'login' && unsubH) { unsubH(); unsubH = null; history = []; }
+  view = v; if (t) tab = t;
+  selected.clear(); selQ = {}; selR.clear(); loans = []; q = ''; shelfF = 'all'; typeF = 'all';
+  render(); scrollTo(0,0);
+}
+function render(){
+  const a = $('#app'); a.className = 'wrap' + (view === 'admin' ? ' wide' : '');
+  a.innerHTML = ({home:Home, borrow:Borrow, ret:Ret, login:Login, admin:Admin, done:Done})[view]();
+  if (view === 'borrow') pick(); else $('#bar').style.display = 'none';
+  if (view === 'admin') { body(); alertBar(); }
+}
+let lastSig = '', rt = null;
+const sigNow = () => tools.map(t => [t.id,t.name,t.code,t.shelf,t.unit,t.type,t.status,t.borrowerName,ms(t.dueAt)].join('~')).join('|') + '#' + history.length + (history[0] ? history[0].id : '');
+function refresh(){ clearTimeout(rt); rt = setTimeout(doRefresh, 150); }
+function doRefresh(){
+  if (view === 'borrow') pick();
+  else if (view === 'home') render();
+  else if (view === 'admin') {
+    if (tab === 'tools') toolList(); else if (tab === 'hist') histList(); else if (tab === 'dash') { if (sigNow() !== lastSig) body(); } else body();
+    const b = $('#ob'); if (b) { const n = stats().over; b.textContent = n; b.style.display = n ? '' : 'none'; }
+    alertBar(); if (tab === 'hist') trackList();
+  }
+}
+function stats(){
+  const now = Date.now(), total = tools.length, bor = tools.filter(t => t.status === 'borrowed');
+  const over = bor.filter(t => ms(t.dueAt) < now).length;
+  return {total, av: total - bor.length, bor: bor.length, over, ok: bor.length - over};
+}
+
+/* ===== หน้า Kiosk: หน้าแรก ===== */
+function Home(){
+  const s = stats();
+  return `<section class="hero"><h1>ยืม-คืนอุปกรณ์</h1>
+  <p>${loaded ? `ตอนนี้ว่าง ${s.av} จากทั้งหมด ${s.total} ชิ้น${fresh || !configured ? '' : ' (กำลังอัปเดต...)'}` : slow ? 'เครือข่ายช้า กำลังโหลดต่อ... ถ้านานเกินไปลองรีเฟรชหน้า' : 'กำลังโหลดข้อมูลอุปกรณ์...'}</p>
+  <div class="two">
+   <button class="big b1" onclick="go('borrow')"><b>ยืม</b><span>กรอกข้อมูลแล้วเลือกอุปกรณ์</span></button>
+   <button class="big b2" onclick="go('ret')"><b>คืน</b><span>ใช้เบอร์โทรที่ยืมไว้</span></button>
+  </div></section>
+  <p class="foot"><a onclick="openAdmin()">สำหรับเจ้าหน้าที่</a></p>`;
+}
+
+/* ===== ยืม ===== */
+function Borrow(){
+  return `${Back()}<h2>ยืมอุปกรณ์</h2>
+  <div class="panel"><div class="fields f4">
+   <label>ชื่อ-นามสกุล<input id="fn" autocomplete="off" placeholder="เช่น สมชาย ใจดี"></label>
+   <label>แผนก<input id="fd" autocomplete="off" placeholder="เช่น ช่างก่อสร้าง"></label>
+   <label>เบอร์โทร<input id="fp" inputmode="tel" maxlength="10" placeholder="08xxxxxxxx"></label>
+   <label>วันที่คืน (ไม่เกิน ${MAX_DAYS} วัน)<input id="fr" type="date" value="${dateStr(DUE_DAYS)}" min="${dateStr(0)}" max="${dateStr(MAX_DAYS)}"></label>
+  </div></div>
+  <h3>เลือกอุปกรณ์</h3>
+  <input id="sq" class="search" placeholder="ค้นหาชื่อหรือรหัสอุปกรณ์" oninput="q=this.value;pick()">
+  <div class="chips-l loc">สถานที่เก็บของ</div><div class="chips loc" id="chips"></div><div class="chips-l typ">ประเภท</div><div class="chips typ" id="tchips"></div><div id="pick"></div>`;
+}
+const gkey = t => t.name + '|' + t.shelf;
+const byCode = (a,b) => String(a.code || '').localeCompare(String(b.code || ''), 'th', {numeric:true});
+function groupsOf(list){
+  const m = new Map();
+  list.forEach(t => { const k = gkey(t); if (!m.has(k)) m.set(k, {key:k, name:t.name, shelf:t.shelf, items:[]}); m.get(k).items.push(t); });
+  m.forEach(g => g.items.sort(byCode));
+  return [...m.values()];
+}
+const gk = el => decodeURIComponent(el.closest('[data-k]').dataset.k);
+const gItems = k => tools.filter(t => gkey(t) === k).sort(byCode);
+function stepQ(k, d){
+  const av = gItems(k).filter(t => t.status === 'available').length;
+  const v = Math.max(0, Math.min(av, (selQ[k] || 0) + d)); if (v) selQ[k] = v; else delete selQ[k]; pick();
+}
+function selIds(){
+  const ids = [];
+  for (const k in selQ) gItems(k).filter(t => t.status === 'available').slice(0, selQ[k]).forEach(t => ids.push(t.id));
+  return ids;
+}
+function pick(){
+  if (!$('#pick')) return;
+  $('#tchips').innerHTML = ['all',...allTypes()].filter(k => k === 'all' || tools.some(t => TY(t) === k)).map(k => `<button class="chip ${typeF===k?'on':''}" data-t="${esc(k)}" onclick="typeF=this.dataset.t;pick()">${k==='all'?'ทุกประเภท':esc(k)}</button>`).join('');
+  $('#chips').innerHTML = ['all',...locs()].map(s => `<button class="chip ${shelfF===s?'on':''}" data-s="${esc(s)}" onclick="shelfF=this.dataset.s;pick()">${s==='all'?'ทั้งหมด':esc(LOC(s))}</button>`).join('');
+  const key = q.trim().toLowerCase();
+  const list = tools.filter(t => (shelfF==='all' || t.shelf===shelfF) && (typeF === 'all' || TY(t) === typeF) && [t.name,t.code,TY(t)].join(' ').toLowerCase().includes(key));
+  let html = '';
+  locs().forEach(s => {
+    const gs = groupsOf(list.filter(t => t.shelf === s)); if (!gs.length) return;
+    html += `<div class="shelf">${esc(LOC(s))}<i></i></div><div class="grid">` + gs.map(g => {
+      const av = g.items.filter(t => t.status === 'available').length, n = g.items.length, u = U(g.items[0]);
+      let q = Math.min(selQ[g.key] || 0, av); if (q) selQ[g.key] = q; else delete selQ[g.key];
+      const ctl = !av ? '<em>ถูกยืมหมดแล้ว</em>' : q
+        ? `<div class="stepper"><button onclick="stepQ(gk(this),-1)" aria-label="ลดจำนวน">−</button><b>${q}</b><button onclick="stepQ(gk(this),1)" aria-label="เพิ่มจำนวน">+</button><span>${esc(u)}</span></div>`
+        : `<button class="btn sm" style="margin-top:auto" onclick="stepQ(gk(this),1)">เลือก</button>`;
+      return `<div class="tool ${q?'sel':''} ${av?'':'off'}" data-k="${encodeURIComponent(g.key)}"><b>${esc(g.name)}</b><small>${esc(TY(g.items[0]))}</small><small>ว่าง ${av} จาก ${n} ${esc(u)}</small>${ctl}</div>`;
+    }).join('') + `</div>`;
+  });
+  $('#pick').innerHTML = html || (loaded ? `<p class="empty">ไม่พบอุปกรณ์ ลองเปลี่ยนคำค้นหาหรือเลือกสถานที่อื่น</p>` : `<p class="empty">กำลังโหลดรายการอุปกรณ์...</p>`);
+  const tot = Object.values(selQ).reduce((a,b) => a + b, 0), bar = $('#bar');
+  bar.style.display = tot ? 'flex' : 'none';
+  bar.innerHTML = `<span>เลือกแล้ว ${tot} ชิ้น (${Object.keys(selQ).length} รายการ)</span><button class="btn" onclick="doBorrow()">ยืมอุปกรณ์</button>`;
+}
+function tog(id){ selected.has(id) ? selected.delete(id) : selected.add(id); pick(); }
+async function doBorrow(){
+  if (!need()) return;
+  if (!fresh) return toast('กำลังอัปเดตข้อมูลล่าสุด รอสักครู่แล้วกดอีกครั้ง');
+  selected = new Set(selIds());
+  const n = $('#fn').value.trim(), d = $('#fd').value.trim(), p = $('#fp').value.replace(/\D/g,'');
+  if (!n || !d) return toast('กรุณากรอกชื่อและแผนก');
+  if (p.length < 9 || p.length > 10) return toast('เบอร์โทรต้องมี 9-10 หลัก');
+  if (!selected.size) return toast('กรุณาเลือกอุปกรณ์อย่างน้อย 1 ชิ้น');
+  const rv = $('#fr').value; if (!rv) return toast('กรุณาเลือกวันที่คืน');
+  const now = new Date(), due = new Date(rv + 'T23:59:00'), b = db.batch();
+  if (isNaN(due) || due < now) return toast('วันที่คืนต้องไม่ใช่วันที่ผ่านมาแล้ว');
+  if (due > new Date(now.getTime() + (MAX_DAYS+1)*864e5)) return toast(`ยืมได้ไม่เกิน ${MAX_DAYS} วัน`);
+  for (const id of selected) {
+    const t = tools.find(x => x.id === id);
+    if (!t || t.status !== 'available') { selected.delete(id); pick(); return toast('มีอุปกรณ์ถูกยืมไปแล้ว กรุณาเลือกใหม่'); }
+    const h = db.collection('history').doc();
+    b.set(h, {toolId:id, toolName:t.name, toolCode:t.code||'', unit:U(t), shelf:t.shelf, name:n, dept:d, phone:p, borrowedAt:TS.fromDate(now), dueAt:TS.fromDate(due), returnedAt:null, status:'borrowed'});
+    b.update(db.collection('tools').doc(id), {status:'borrowed', borrowerName:n, borrowerDept:d, borrowerPhone:p, borrowedAt:TS.fromDate(now), dueAt:TS.fromDate(due), historyId:h.id});
+  }
+  try { const c = selected.size; await b.commit(); finish(`ยืมสำเร็จ ${c} ชิ้น`, `กรุณาคืนภายในวันที่ ${fmtD(due)}`); }
+  catch(e){ toast('บันทึกไม่สำเร็จ: ' + e.message); }
+}
+let doneMsg = ['',''];
+function finish(a, b){ doneMsg = [a,b]; go('done'); doneTimer = setTimeout(() => go('home'), 10000); }
+function Done(){ return `<div class="done"><div class="ck">✓</div><h2>${esc(doneMsg[0])}</h2><p>${esc(doneMsg[1])}</p><br><button class="btn" onclick="go('home')">กลับหน้าแรก</button></div>`; }
+
+/* ===== คืน ===== */
+function Ret(){
+  return `${Back()}<h2>คืนอุปกรณ์</h2>
+  <div class="panel"><label>เบอร์โทรที่ใช้ตอนยืม
+   <input id="rp" inputmode="tel" maxlength="10" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter')findLoans()"></label>
+   <button class="btn" onclick="findLoans()">ค้นหารายการที่ยืม</button></div><div id="loans"></div>`;
+}
+async function findLoans(){
+  if (!need()) return;
+  const p = $('#rp').value.replace(/\D/g,'');
+  if (p.length < 9) return toast('กรุณากรอกเบอร์โทรให้ครบ');
+  try {
+    const s = await db.collection('history').where('phone','==',p).where('status','==','borrowed').get();
+    loans = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => ms(a.borrowedAt) - ms(b.borrowedAt));
+    selR = new Set(loans.map(l => l.id)); loansView();
+  } catch(e){ toast('ค้นหาไม่สำเร็จ: ' + e.message); }
+}
+function loansView(){
+  if (!loans.length) { $('#loans').innerHTML = `<p class="empty">ไม่พบรายการที่ยืมอยู่ ตรวจสอบเบอร์โทรอีกครั้ง</p>`; return; }
+  const now = Date.now();
+  $('#loans').innerHTML = `<h3>${esc(loans[0].name)} ยืมอยู่ ${loans.length} ชิ้น</h3>` + loans.map(l => `
+   <label class="loan"><input type="checkbox" ${selR.has(l.id)?'checked':''} onchange="togR('${l.id}')">
+   <div><b>${esc(l.toolName)}</b> ${ms(l.dueAt)<now?'<span class="tag">เกินกำหนด</span>':''}<small>${esc(l.toolCode||'-')} ${esc(LOC(l.shelf))} กำหนดคืน ${fmtD(l.dueAt)}</small></div></label>`).join('')
+   + `<button class="btn" style="margin-top:14px;width:100%" onclick="doReturn()">คืนที่เลือก (${selR.size})</button>`;
+}
+function togR(id){ selR.has(id) ? selR.delete(id) : selR.add(id); loansView(); }
+async function doReturn(){
+  if (!selR.size) return toast('กรุณาเลือกอุปกรณ์ที่จะคืน');
+  const b = db.batch();
+  loans.filter(l => selR.has(l.id)).forEach(l => {
+    b.update(db.collection('history').doc(l.id), {status:'returned', returnedAt:FV.serverTimestamp()});
+    b.update(db.collection('tools').doc(l.toolId), {status:'available', borrowerName:FV.delete(), borrowerDept:FV.delete(), borrowerPhone:FV.delete(), borrowedAt:FV.delete(), dueAt:FV.delete(), historyId:FV.delete()});
+  });
+  try { const c = selR.size; await b.commit(); finish(`คืนสำเร็จ ${c} ชิ้น`, 'ขอบคุณที่ช่วยดูแลอุปกรณ์'); }
+  catch(e){ toast('คืนไม่สำเร็จ: ' + e.message); }
+}
+
+/* ===== Admin: เข้าสู่ระบบ (Firebase Authentication) ===== */
+async function openAdmin(){
+  if (!need()) return;
+  toast('กำลังโหลดระบบเจ้าหน้าที่...');
+  try { await ensureAuth(); } catch(e){ return toast('โหลดระบบล็อกอินไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+  if (auth.currentUser) { subHistory(); go('admin','dash'); } else go('login');
+}
+function Login(){
+  return `${Back()}<h2>เจ้าหน้าที่</h2><div class="panel"><div class="fields" style="grid-template-columns:1fr">
+   <label>อีเมล<input id="em" type="email" autocomplete="username"></label>
+   <label>รหัสผ่าน<input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></label></div>
+   <button class="btn" onclick="doLogin()">เข้าสู่ระบบ</button></div>`;
+}
+async function doLogin(){
+  if (!need()) return;
+  const e = $('#em').value.trim(), p = $('#pw').value;
+  if (!e || !p) return toast('กรุณากรอกอีเมลและรหัสผ่าน');
+  try { await auth.signInWithEmailAndPassword(e, p); subHistory(); go('admin','dash'); }
+  catch(err){ toast('เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง'); }
+}
+async function doLogout(){
+  if (unsubH) { unsubH(); unsubH = null; }
+  history = [];
+  try { await auth.signOut(); } catch(e){}
+  go('home');
+}
+
+/* ===== Admin: โครงหน้า ===== */
+function Admin(){
+  const n = stats().over, T = [['dash','ภาพรวม'],['tools','อุปกรณ์'],['hist','ประวัติ'],['over','เกินกำหนด']];
+  return `<h2>จัดการระบบ</h2><div id="ab"></div><div class="tabs">${T.map(([k,v]) => `<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${v}${k==='over'?`<span class="badge" id="ob" ${n?'':'style="display:none"'}>${n}</span>`:''}</button>`).join('')}
+  <button onclick="doLogout()" style="margin-left:auto">ออกจากระบบ</button></div><div id="body"></div>`;
+}
+function body(){
+  const el = $('#body'); if (!el) return;
+  if (tab === 'dash') { const y = window.scrollY; lastSig = sigNow(); el.innerHTML = Dash(); window.scrollTo(0, y); }
+  else if (tab === 'tools') { el.innerHTML = ToolsTab(); toolList(); }
+  else if (tab === 'hist') { el.innerHTML = `<div class="panel"><b>รายงานสรุปรายวัน (PDF)</b><div class="rbar" style="margin-top:10px"><label>เลือกวันที่<input id="rd" type="date" value="${esc(rd)}" max="${dateStr(0)}" onchange="rd=this.value"></label><button class="btn sm" onclick="printReport()">ออกรายงาน PDF</button><button class="btn sm alt" onclick="rd=dateStr(0);$('#rd').value=rd;printReport()">รายงานวันนี้</button></div><small style="color:var(--mut)">ในหน้าต่างพิมพ์ให้เลือกปลายทางเป็น "บันทึกเป็น PDF"</small></div>
+   <h3>ติดตามของที่ยังไม่คืน</h3><div id="trk"></div>
+   <h3>ประวัติทั้งหมด</h3><input class="search" placeholder="ค้นหาชื่อ เบอร์โทร หรืออุปกรณ์" value="${esc(hq)}" oninput="hq=this.value;histList()"><div style="text-align:right;margin-bottom:10px"><button class="btn sm red" onclick="clearHistory()">ลบประวัติที่คืนแล้วทั้งหมด</button></div><div id="hist"></div>`; trackList(); histList(); }
+  else el.innerHTML = Over();
+}
+
+/* ===== Dashboard ===== */
+function Dash(){
+  const s = stats(), T = s.total || 1; let off = 25, arcs = '';
+  const pc = v => s.total ? Math.round(v / s.total * 100) : 0;
+  [[s.av,'var(--ok)'],[s.ok,'var(--acc)'],[s.over,'var(--bad)']].forEach(([v,c]) => {
+    const p = v / T * 100; if (p <= 0) return;
+    arcs += `<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`; off -= p;
+  });
+  const bars = locs().map(h => {
+    const L = tools.filter(t => t.shelf === h), b = L.filter(t => t.status === 'borrowed').length, a = L.length - b, w = L.length || 1;
+    return `<div class="bar-row"><small><span>${esc(LOC(h))} (${L.length} รายการ)</span><span>ว่าง ${a} (${Math.round(a/w*100)}%) / ยืม ${b} (${Math.round(b/w*100)}%)</span></small><div class="track"><i style="width:${a/w*100}%;background:var(--ok)"></i><i style="width:${b/w*100}%;background:var(--acc)"></i></div></div>`;
+  }).join('');
+  return `<div class="stats">
+   <div class="stat"><b>${s.total}</b><span>อุปกรณ์ทั้งหมด</span></div>
+   <div class="stat" style="border-left-color:var(--ok)"><b>${s.av}</b><span>ว่าง</span></div>
+   <div class="stat" style="border-left-color:var(--acc)"><b>${s.bor}</b><span>ถูกยืม</span></div>
+   <div class="stat" style="border-left-color:var(--bad)"><b>${s.over}</b><span>เกินกำหนด</span></div></div>
+  <div class="two-col"><div class="panel"><div class="donut"><svg viewBox="0 0 42 42"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="#E3E6E0" stroke-width="5"/>${arcs}
+   <text x="21" y="22.5" font-size="8" font-weight="600" fill="#1B2430" font-family="Prompt">${s.total?Math.round(s.bor/s.total*100):0}%</text>
+   <text x="21" y="27.5" font-size="3.2" fill="#5B6776" font-family="Prompt">ถูกยืม</text></svg></div>
+   <div class="legend"><span><i style="background:var(--ok)"></i>ว่าง ${s.av} (${pc(s.av)}%)</span><span><i style="background:var(--acc)"></i>ยืมอยู่ ${s.ok} (${pc(s.ok)}%)</span><span><i style="background:var(--bad)"></i>เกินกำหนด ${s.over} (${pc(s.over)}%)</span></div></div>
+   <div class="panel"><b>สัดส่วนแยกตามสถานที่เก็บ</b><div class="bars" style="margin-top:12px">${bars}</div></div></div>${typePanel()}${topChart()}<div id="dl">${dashList()}</div>`;
+}
+function typePanel(){
+  const g = {}; tools.forEach(t => { const k = TY(t); g[k] = g[k] || {a:0,b:0}; t.status === 'borrowed' ? g[k].b++ : g[k].a++; });
+  const ks = Object.keys(g).sort((x,y) => (g[y].a+g[y].b) - (g[x].a+g[x].b));
+  if (!ks.length) return '';
+  return `<div class="panel" style="margin-top:14px"><b>สัดส่วนแยกตามประเภท</b><div class="bars" style="margin-top:12px">${ks.map(k => { const n = g[k].a + g[k].b;
+   return `<div class="bar-row"><small><span>${esc(k)} (${n} รายการ)</span><span>ว่าง ${g[k].a} (${Math.round(g[k].a/n*100)}%) / ยืม ${g[k].b} (${Math.round(g[k].b/n*100)}%)</span></small><div class="track"><i style="width:${g[k].a/n*100}%;background:var(--ok)"></i><i style="width:${g[k].b/n*100}%;background:var(--acc)"></i></div></div>`; }).join('')}</div></div>`;
+}
+let dfil = 'all';
+function topChart(){
+  const c = {}; history.forEach(h => { c[h.toolName] = (c[h.toolName] || 0) + 1; });
+  const T = Object.entries(c).sort((a,b) => b[1] - a[1]).slice(0,5), mx = T.length ? T[0][1] : 1;
+  return `<div class="panel" style="margin-top:14px"><b>อุปกรณ์ที่ถูกยืมบ่อยที่สุด</b><div class="bars" style="margin-top:12px">` +
+   (T.length ? T.map(([n,v]) => `<div class="bar-row"><small><span>${esc(n)}</span><span>${v} ครั้ง</span></small><div class="track"><i style="width:${v/mx*100}%;background:var(--bp)"></i></div></div>`).join('') : '<p class="empty" style="padding:8px">ยังไม่มีประวัติการยืม</p>') + `</div></div>`;
+}
+function setDfil(k){ dfil = k; const el = $('#dl'); if (el) el.innerHTML = dashList(); }
+function dashList(){
+  const now = Date.now(), st = t => t.status !== 'borrowed' ? 'av' : ms(t.dueAt) < now ? 'over' : 'bor';
+  const F = [['all','ทั้งหมด'],['av','ว่าง'],['bor','ถูกยืม'],['over','เกินกำหนด']];
+  const keep = t => dfil === 'all' || (dfil === 'bor' ? t.status === 'borrowed' : st(t) === dfil);
+  const groups = locs().map(s => {
+    const gs = groupsOf(tools.filter(t => t.shelf === s)).filter(g => g.items.some(keep)); if (!gs.length) return '';
+    return `<div class="shelf">${esc(LOC(s))} (${gs.length})<i></i></div>` + gs.map(g => {
+      const bor = g.items.filter(t => t.status === 'borrowed'), n = g.items.length, av = n - bor.length, over = bor.filter(t => ms(t.dueAt) < now).length, u = U(g.items[0]);
+      const shown = g.items.filter(keep).filter(t => t.status === 'borrowed');
+      return `<div class="row"><div><b>${esc(g.name)}</b> <span class="tag" style="background:#ECEEE8;color:var(--mut)">${esc(TY(g.items[0]))}</span>
+       <small>จำนวนรวม ${n} ${esc(u)} ว่าง ${av} ยืม ${bor.length}${over ? ` เกินกำหนด ${over}` : ''}</small>
+       ${shown.map(t => `<small>${esc(C(t))} ${esc(t.borrowerName)} โทร ${esc(t.borrowerPhone)} กำหนดคืน ${fmtD(t.dueAt)}${ms(t.dueAt) < now ? ' <span class="late">เกินกำหนด</span>' : ''}</small>`).join('')}</div>
+       <span class="pill ${over ? 'over' : bor.length ? 'bor' : 'av'}">ว่าง ${av}/${n}</span></div>`;
+    }).join('');
+  }).join('');
+  return `<div class="panel" style="margin-top:14px"><b>รายการอุปกรณ์</b>
+   <div class="chips" style="margin-top:10px">${F.map(([k,v]) => `<button class="chip s-${k} ${dfil===k?'on':''}" onclick="setDfil('${k}')">${v}</button>`).join('')}</div>
+   ${groups || '<p class="empty">ไม่มีอุปกรณ์ในหมวดนี้</p>'}</div>`;
+}
+
+/* ===== รายการอุปกรณ์ + เพิ่ม/ลบ ===== */
+function ToolsTab(){
+  return `<div class="panel"><b>เพิ่มอุปกรณ์</b><div class="addf" style="margin-top:10px">
+   <label>ชื่ออุปกรณ์<input id="tn" placeholder="เช่น สว่านไฟฟ้า" oninput="autoUnit()"></label>
+   <label>สถานที่เก็บของ<input id="ts" list="locl" placeholder="เช่น ห้องเก็บของ 1" autocomplete="off"><datalist id="locl">${[...new Set([...locs(), ...LOC_SUGGEST])].map(u => `<option value="${esc(u)}">`).join('')}</datalist></label>
+   <label>ประเภท (เลือกให้อัตโนมัติตามชื่อ)<input id="tt" list="tyl" value="อื่นๆ" oninput="typeManual=!!this.value.trim()"><datalist id="tyl">${allTypes().map(u => `<option value="${esc(u)}">`).join('')}</datalist></label>
+   <label>หน่วย (เลือกให้อัตโนมัติตามชื่อ)<input id="tu" list="ul" value="ชิ้น" oninput="unitManual=!!this.value.trim()"><datalist id="ul">${UNITS.map(u => `<option value="${u}">`).join('')}</datalist></label>
+   <label>จำนวน<input id="tq" type="number" min="1" max="50" value="1"></label>
+   <button class="btn" onclick="addTool()">เพิ่ม</button></div></div><p style="margin:12px 0 0"><button class="btn sm alt" onclick="fixUnits()">ปรับหน่วยและประเภทของอุปกรณ์เดิมอัตโนมัติ</button></p><div id="tl"></div>`;
+}
+async function delMore(k){
+  if (!need()) return;
+  const L = gItems(k).filter(t => t.status === 'available');
+  if (!L.length) return toast('ลดจำนวนไม่ได้ เพราะทุกชิ้นถูกยืมอยู่');
+  const u = U(L[0]), v = prompt(`ลดจำนวน "${L[0].name}" กี่${u}? (ลบได้เฉพาะชิ้นที่ว่าง ตอนนี้ว่าง ${L.length})`, '1'); if (v === null) return;
+  const c = parseInt(v); if (!(c >= 1 && c <= L.length)) return toast(`กรุณาใส่จำนวน 1-${L.length}`);
+  if (!confirm(`ลบ "${L[0].name}" ${c} ${u} ออกจากระบบ? ลบแล้วกู้คืนไม่ได้`)) return;
+  try { const b = db.batch(); L.slice(-c).forEach(t => b.delete(db.collection('tools').doc(t.id))); await b.commit(); toast(`ลดจำนวนแล้ว ${c} ${u}`); }
+  catch(e){ toast('ลดจำนวนไม่สำเร็จ: ' + e.message); }
+}
+async function gEdit(k, f){
+  const L = gItems(k); if (!L.length || !need()) return;
+  const label = {shelf:'สถานที่เก็บของ', type:'ประเภท', unit:'หน่วย'}[f];
+  const cur = f === 'shelf' ? LOC(L[0].shelf) : f === 'type' ? TY(L[0]) : U(L[0]);
+  const v = prompt(`${label} ของ "${L[0].name}" (ทั้งหมด ${L.length} ชิ้น)`, cur); if (v === null || !v.trim()) return;
+  try { const b = db.batch(); L.forEach(t => b.update(db.collection('tools').doc(t.id), {[f]: v.trim()})); await b.commit(); toast(`แก้${label}แล้ว ${L.length} ชิ้น`); }
+  catch(e){ toast('แก้ไม่สำเร็จ: ' + e.message); }
+}
+function toolList(){
+  const el = $('#tl'); if (!el) return;
+  if ($('#locl')) $('#locl').innerHTML = [...new Set([...locs(), ...LOC_SUGGEST])].map(u => `<option value="${esc(u)}">`).join('');
+  if ($('#tyl')) $('#tyl').innerHTML = allTypes().map(u => `<option value="${esc(u)}">`).join('');
+  const now = Date.now();
+  el.innerHTML = !tools.length ? '<p class="empty">ยังไม่มีอุปกรณ์ เพิ่มจากฟอร์มด้านบนได้เลย</p>' : locs().map(s => {
+    const L = tools.filter(t => t.shelf === s), gs = groupsOf(L);
+    return `<div class="shelf">${esc(LOC(s))} (${gs.length} รายการ รวม ${L.length} ชิ้น)<i></i></div>` + gs.map(g => {
+      const bor = g.items.filter(t => t.status === 'borrowed'), av = g.items.length - bor.length, over = bor.filter(t => ms(t.dueAt) < now).length, u = U(g.items[0]);
+      return `<div data-k="${encodeURIComponent(g.key)}"><div class="row"><div><b>${esc(g.name)}</b> <span class="tag" style="background:#ECEEE8;color:var(--mut)">${esc(TY(g.items[0]))}</span>
+       <small>จำนวนรวม ${g.items.length} ${esc(u)}</small><small>ว่าง ${av} ยืม ${bor.length}${over ? ` <span class="late">เกินกำหนด ${over}</span>` : ''}</small></div>
+       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm alt" onclick="addMore(gItems(gk(this))[0].id)">เพิ่มจำนวน</button><button class="btn sm alt" onclick="gEdit(gk(this),'shelf')">แก้สถานที่</button><button class="btn sm alt" onclick="gEdit(gk(this),'type')">แก้ประเภท</button><button class="btn sm alt" onclick="gEdit(gk(this),'unit')">แก้หน่วย</button><button class="btn sm red" onclick="delMore(gk(this))">ลดจำนวน</button></div></div>`
+       + `</div>`;
+    }).join('');
+  }).join('');
+}
+
+async function addTool(){
+  if (!need()) return;
+  const n = $('#tn').value.trim(), s = $('#ts').value.trim(), u = $('#tu').value.trim() || guessUnit(n), ty = $('#tt').value.trim() || guessType(n), cin = '';   // รหัสสร้างอัตโนมัติเสมอ
+  const c = Math.min(50, Math.max(1, parseInt($('#tq').value) || 1));
+  if (!n) return toast('กรุณาใส่ชื่ออุปกรณ์');
+  if (!s) return toast('กรุณาใส่สถานที่เก็บของ');
+  const pf = /^[A-Z]$/.test(s) ? s : 'EQ';
+  let start = 0; const used = new Set(tools.map(t => t.code));
+  tools.forEach(t => { const m = new RegExp('^' + pf + '-(\\d+)$').exec(t.code || ''); if (m) start = Math.max(start, +m[1]); });
+  const b = db.batch();
+  for (let i = 1; i <= c; i++) {
+    const code = cin ? (c > 1 ? `${cin}-${i}` : cin) : `${pf}-${String(start + i).padStart(3,'0')}`;
+    if (used.has(code)) return toast(`รหัส ${code} ซ้ำกับที่มีอยู่แล้ว`);
+    b.set(db.collection('tools').doc(), {name: n, code, unit:u, type:ty, shelf:s, status:'available', createdAt:FV.serverTimestamp()});
+  }
+  try { await b.commit(); $('#tn').value = ''; $('#tq').value = 1; unitManual = false; typeManual = false; $('#tu').value = 'ชิ้น'; $('#tt').value = 'อื่นๆ'; toast(`เพิ่มแล้ว ${c} รายการ`); } catch(e){ toast('เพิ่มไม่สำเร็จ: ' + e.message); }
+}
+async function fixUnits(){
+  if (!need()) return;
+  const L = tools.filter(t => t.unit !== guessUnit(t.name) || t.type !== guessType(t.name));
+  if (!L.length) return toast('หน่วยและประเภทถูกต้องครบทุกรายการแล้ว');
+  if (!confirm(`ปรับหน่วยและประเภทอัตโนมัติ ${L.length} รายการ?`)) return;
+  try {
+    for (let i = 0; i < L.length; i += 400) {
+      const b = db.batch(); L.slice(i, i + 400).forEach(t => b.update(db.collection('tools').doc(t.id), {unit: guessUnit(t.name), type: guessType(t.name)})); await b.commit();
+    }
+    toast('ปรับหน่วยแล้ว');
+  } catch(e){ toast('ปรับไม่สำเร็จ: ' + e.message); }
+}
+async function editUnit(id){
+  const t = tools.find(x => x.id === id); if (!t || !need()) return;
+  const v = prompt('หน่วยของ "' + t.name + '"', U(t)); if (v === null || !v.trim()) return;
+  try { await db.collection('tools').doc(id).update({unit: v.trim()}); toast('แก้หน่วยแล้ว'); } catch(e){ toast('แก้ไม่สำเร็จ: ' + e.message); }
+}
+const qtySame = t => { const n = tools.filter(x => x.name === t.name && x.shelf === t.shelf).length; return n > 1 ? ` จำนวนรวม ${n}` : ''; };
+async function addMore(id){
+  const t = tools.find(x => x.id === id); if (!t || !need()) return;
+  const v = prompt(`เพิ่มจำนวน "${t.name}" อีกกี่${U(t)}? (1-50)`, '1'); if (v === null) return;
+  const c = parseInt(v); if (!(c >= 1 && c <= 50)) return toast('กรุณาใส่จำนวน 1-50');
+  const m = /^(.*?)(\d+)$/.exec(t.code || ''), prefix = m ? m[1] : (/^[A-Z]$/.test(t.shelf) ? t.shelf : 'EQ') + '-', width = m ? m[2].length : 3;
+  let max = 0; tools.forEach(x => { const k = /^(.*?)(\d+)$/.exec(x.code || ''); if (k && k[1] === prefix) max = Math.max(max, +k[2]); });
+  const b = db.batch();
+  for (let i = 1; i <= c; i++) b.set(db.collection('tools').doc(), {name:t.name, code: prefix + String(max + i).padStart(width,'0'), unit:U(t), type:TY(t), shelf:t.shelf, status:'available', createdAt:FV.serverTimestamp()});
+  try { await b.commit(); toast(`เพิ่ม ${t.name} อีก ${c} ${U(t)} แล้ว`); } catch(e){ toast('เพิ่มไม่สำเร็จ: ' + e.message); }
+}
+async function extendDue(id){
+  const t = tools.find(x => x.id === id); if (!t || t.status !== 'borrowed' || !need()) return;
+  const v = prompt(`ต่อวันคืนของ "${t.name}" (ผู้ยืม ${t.borrowerName})\nครบกำหนดเดิม ${fmtD(t.dueAt)}\nต่อเพิ่มกี่วัน?`, '3'); if (v === null) return;
+  const n = parseInt(v); if (!(n >= 1 && n <= MAX_DAYS)) return toast(`กรุณาใส่จำนวนวัน 1-${MAX_DAYS}`);
+  const d = new Date(Math.max(ms(t.dueAt), Date.now()) + n*864e5); d.setHours(23,59,0,0);
+  const nd = TS.fromDate(d), b = db.batch();
+  b.update(db.collection('tools').doc(id), {dueAt: nd});
+  if (t.historyId) b.update(db.collection('history').doc(t.historyId), {dueAt: nd});
+  try { await b.commit(); toast('ต่อวันคืนเป็น ' + fmtD(d) + ' แล้ว'); } catch(e){ toast('ต่อวันคืนไม่สำเร็จ: ' + e.message); }
+}
+async function editLoc(id){
+  const t = tools.find(x => x.id === id); if (!t || !need()) return;
+  const v = prompt(`สถานที่เก็บของ "${t.name}"\nเช่น ${LOC_SUGGEST.slice(0,3).join(', ')}`, LOC(t.shelf)); if (v === null || !v.trim()) return;
+  const nv = v.trim(), same = tools.filter(x => x.shelf === t.shelf);
+  let L = [t];
+  if (same.length > 1 && confirm(`เปลี่ยนทุกรายการที่อยู่ใน "${LOC(t.shelf)}" (${same.length} รายการ) เป็น "${nv}" ด้วยไหม?\nกด ยกเลิก = เปลี่ยนเฉพาะรายการนี้`)) L = same;
+  try {
+    for (let i = 0; i < L.length; i += 400) { const b = db.batch(); L.slice(i, i + 400).forEach(x => b.update(db.collection('tools').doc(x.id), {shelf: nv})); await b.commit(); }
+    toast(`เปลี่ยนสถานที่เก็บแล้ว ${L.length} รายการ`);
+  } catch(e){ toast('เปลี่ยนไม่สำเร็จ: ' + e.message); }
+}
+async function editType(id){
+  const t = tools.find(x => x.id === id); if (!t || !need()) return;
+  const v = prompt('ประเภทของ "' + t.name + '"\nเช่น ' + TYPES.slice(0,5).join(', '), TY(t)); if (v === null || !v.trim()) return;
+  try { await db.collection('tools').doc(id).update({type: v.trim()}); toast('แก้ประเภทแล้ว'); } catch(e){ toast('แก้ไม่สำเร็จ: ' + e.message); }
+}
+async function delTool(id){
+  const t = tools.find(x => x.id === id); if (!t) return;
+  if (t.status === 'borrowed') return toast('ลบไม่ได้ อุปกรณ์นี้ถูกยืมอยู่');
+  if (!confirm(`ลบ "${t.name}" ออกจากระบบ?`)) return;
+  try { await db.collection('tools').doc(id).delete(); toast('ลบแล้ว'); } catch(e){ toast('ลบไม่สำเร็จ: ' + e.message); }
+}
+
+/* ===== ประวัติ ===== */
+async function delHist(id){
+  const h = history.find(x => x.id === id); if (!h || !need()) return;
+  if (h.status !== 'returned') return toast('ลบไม่ได้ รายการนี้ยังไม่คืน');
+  if (!confirm(`ลบประวัติ "${h.toolName}" ของ ${h.name}?\nลบแล้วกู้คืนไม่ได้`)) return;
+  try { await db.collection('history').doc(id).delete(); toast('ลบประวัติแล้ว'); } catch(e){ toast('ลบไม่สำเร็จ: ' + e.message); }
+}
+async function clearHistory(){
+  if (!need()) return;
+  try {
+    const s = await db.collection('history').where('status','==','returned').get();
+    if (s.empty) return toast('ไม่มีประวัติที่คืนแล้วให้ลบ');
+    if (!confirm(`ลบประวัติที่คืนแล้วทั้งหมด ${s.size} รายการ?\nลบแล้วกู้คืนไม่ได้ (รายการที่ยังยืมอยู่จะไม่ถูกลบ)`)) return;
+    for (let i = 0; i < s.docs.length; i += 400) { const b = db.batch(); s.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+    toast(`ลบประวัติแล้ว ${s.size} รายการ`);
+  } catch(e){ toast('ลบไม่สำเร็จ: ' + e.message); }
+}
+function histList(){
+  const el = $('#hist'); if (!el) return;
+  const k = hq.trim().toLowerCase();
+  const L = history.filter(h => !k || [h.name,h.phone,h.toolName,h.toolCode,h.dept].join(' ').toLowerCase().includes(k));
+  el.innerHTML = L.length ? `<div class="tbl"><table><tr><th>อุปกรณ์</th><th>ผู้ยืม</th><th>เบอร์โทร</th><th>ยืมเมื่อ</th><th>กำหนดคืน</th><th>คืนเมื่อ</th><th>สถานะ</th><th>จัดการ</th></tr>` +
+   L.map(h => { const late = h.status==='borrowed' && ms(h.dueAt) < Date.now();
+    return `<tr><td>${esc(h.toolName)}<br><small>${esc(h.toolCode||'-')} ${esc(LOC(h.shelf))}</small></td><td>${esc(h.name)}<br><small>${esc(h.dept)}</small></td><td>${esc(h.phone)}</td><td>${fmt(h.borrowedAt)}</td><td>${fmtD(h.dueAt)}</td><td>${fmt(h.returnedAt)}</td>
+    <td>${h.status==='returned'?'<span class="ok">คืนแล้ว</span>':late?'<span class="late">เกินกำหนด</span>':'ยืมอยู่'}</td><td>${h.status==='returned'?`<button class="btn sm red" onclick="delHist('${h.id}')">ลบ</button>`:'-'}</td></tr>`; }).join('') + `</table></div>`
+   : `<p class="empty">ไม่พบประวัติ</p>`;
+}
+
+/* ===== ติดตามของไม่ครบ + แจ้งเตือนแอดมิน + รายงาน PDF รายวัน ===== */
+let rd = dateStr(0);
+const pad2 = n => String(n).padStart(2,'0');
+const dayKey = t => { const d = toD(t); return d ? d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) : ''; };
+const gId = h => (h.phone || '') + '|' + ms(h.borrowedAt);   // รายการที่ยืมพร้อมกัน (เบอร์เดียวกัน เวลาเดียวกัน) = 1 ใบยืม
+function loanGroups(list){
+  const m = new Map();
+  list.forEach(h => { const k = gId(h); if (!m.has(k)) m.set(k, {k, name:h.name, dept:h.dept, phone:h.phone, borrowedAt:h.borrowedAt, items:[]}); m.get(k).items.push(h); });
+  return [...m.values()].sort((a,b) => ms(a.borrowedAt) - ms(b.borrowedAt));
+}
+function openLoans(){   // ใบยืมที่ยังมีของค้างอยู่ (อ่านจากสถานะอุปกรณ์ปัจจุบัน)
+  const m = new Map(), now = Date.now();
+  tools.filter(t => t.status === 'borrowed').forEach(t => {
+    const k = (t.borrowerPhone || '') + '|' + ms(t.borrowedAt);
+    if (!m.has(k)) m.set(k, {k, name:t.borrowerName, dept:t.borrowerDept, phone:t.borrowerPhone, borrowedAt:t.borrowedAt, items:[]});
+    m.get(k).items.push(t);
+  });
+  return [...m.values()].map(g => {
+    const miss = g.items.length, n = Math.max(miss, history.filter(h => gId(h) === g.k).length), due = Math.min(...g.items.map(t => ms(t.dueAt)));
+    return {...g, miss, n, r:n - miss, due, over: due < now};
+  }).sort((a,b) => (b.over - a.over) || a.due - b.due);
+}
+function trackList(){
+  const el = $('#trk'); if (!el) return;
+  const L = openLoans();
+  el.innerHTML = L.length ? L.map(g => `<div class="trk ${g.over?'over':''}"><div><b>${esc(g.name)}</b> <small style="display:inline">${esc(g.dept)}</small> ${g.over?'<span class="tag">เกินกำหนด</span>':''}
+   <small>ยืมเมื่อ ${fmt(g.borrowedAt)} · กำหนดคืน ${fmtD(g.due)}</small>
+   <small>ค้างอยู่: ${g.items.map(t => esc(t.name) + ' (' + esc(C(t)) + ')').join(', ')}</small></div>
+   <div style="text-align:right"><span class="pill ${g.over?'over':'bor'}">${g.r ? 'คืนไม่ครบ' : 'ยังไม่คืน'} · ค้าง ${g.miss}/${g.n}</span><br><a href="tel:${esc(g.phone)}" style="font-size:14px">โทร ${esc(g.phone)}</a></div></div>`).join('')
+   : '<p class="empty">ไม่มีของค้าง ทุกรายการคืนครบแล้ว ✓</p>';
+}
+function alertBar(){
+  const el = $('#ab'); if (!el || !loaded) return;
+  const L = openLoans();
+  if (!L.length) { el.innerHTML = `<div class="alertbar good"><span>✓ ของทุกชิ้นคืนครบแล้ว</span></div>`; return; }
+  const now = new Date(), [ch, cm] = CLOSE_TIME.split(':').map(Number), after = now.getHours()*60 + now.getMinutes() >= ch*60 + cm;
+  const items = L.reduce((a,g) => a + g.miss, 0), over = L.filter(g => g.over).length, today = L.filter(g => dayKey(g.borrowedAt) === dateStr(0)).length;
+  const late = after && today;
+  el.innerHTML = `<div class="alertbar ${over || late ? 'bad' : ''}"><span>⚠ ยังไม่คืน ${L.length} ราย (${items} ชิ้น)${over ? ` · เกินกำหนด ${over} ราย` : ''}${late ? ` · เลยเวลา ${esc(CLOSE_TIME)} น. วันนี้ยังไม่คืน ${today} ราย` : ''}</span>${tab === 'hist' ? '' : `<button onclick="tab='hist';render()">ดูรายละเอียด</button>`}</div>`;
+}
+async function printReport(){
+  if (!need()) return;
+  const day = ($('#rd') && $('#rd').value) || rd; if (!day) return toast('กรุณาเลือกวันที่');
+  rd = day;
+  const s0 = new Date(day + 'T00:00:00'), A = TS.fromDate(s0), B = TS.fromDate(new Date(s0.getTime() + 864e5)), now = Date.now();
+  toast('กำลังสร้างรายงาน...');
+  try {
+    const H = db.collection('history'), mp = s => s.docs.map(d => ({id:d.id, ...d.data()}));
+    const [a, b, c] = await Promise.all([H.where('borrowedAt','>=',A).where('borrowedAt','<',B).get(), H.where('returnedAt','>=',A).where('returnedAt','<',B).get(), H.where('status','==','borrowed').get()]);
+    const bor = mp(a), ret = mp(b), open = mp(c).filter(h => ms(h.borrowedAt) < s0.getTime());
+    const G = loanGroups(bor).map(g => ({...g, s: (() => { const n = g.items.length, r = g.items.filter(h => h.status === 'returned').length; return {n, r, miss:n-r}; })()}));
+    const full = G.filter(g => !g.s.miss).length, notFull = G.length - full;
+    const stillB = bor.filter(h => h.status === 'borrowed'), overN = [...stillB, ...open].filter(h => ms(h.dueAt) < now).length;
+    const st = g => !g.s.miss ? '<span class="full">ครบ</span>' : g.s.r ? `<span class="part">ไม่ครบ<br>คืน ${g.s.r}/${g.s.n} ค้าง ${g.s.miss}</span>` : `<span class="none">ยังไม่คืน<br>ค้าง ${g.s.miss}/${g.s.n}</span>`;
+    const rowsA = G.map((g, i) => `<tr><td>${i+1}</td><td>${esc(g.name)}<br>${esc(g.dept)}</td><td>${esc(g.phone)}</td><td>${fmt(g.borrowedAt).replace(/^.*?(\d{2}:\d{2}).*$/,'$1')}</td>
+      <td>${g.items.map(h => h.status === 'returned' ? `✓ ${esc(h.toolName)} (${esc(h.toolCode||'-')}) <span style="color:#14684F">คืน ${fmt(h.returnedAt)}</span>` : `✗ <b>${esc(h.toolName)} (${esc(h.toolCode||'-')})</b> <span style="color:#C0392B">ยังไม่คืน</span>`).join('<br>')}</td>
+      <td>${fmtD(g.items[0].dueAt)}</td><td>${st(g)}</td></tr>`).join('');
+    const O = loanGroups(open);
+    const rowsB = O.map((g, i) => { const due = Math.min(...g.items.map(h => ms(h.dueAt))), d = Math.ceil((now - due) / 864e5);
+      return `<tr><td>${i+1}</td><td>${esc(g.name)}<br>${esc(g.dept)}</td><td>${esc(g.phone)}</td><td>${fmt(g.borrowedAt)}</td><td>${g.items.map(h => '✗ ' + esc(h.toolName) + ' (' + esc(h.toolCode||'-') + ')').join('<br>')}</td><td>${fmtD(due)}</td><td>${d > 0 ? `<span class="none">เกิน ${d} วัน</span>` : 'ยังไม่ถึงกำหนด'}</td></tr>`; }).join('');
+    $('#rpt').innerHTML = `<h1>รายงานสรุปการยืม-คืนอุปกรณ์ ประจำวัน</h1>
+     <div class="meta">แผนกช่างก่อสร้าง · ${s0.toLocaleDateString('th-TH',{dateStyle:'full'})} · ออกรายงานเมื่อ ${fmt(new Date())}<br>สถานะของรายการเป็นสถานะ ณ เวลาที่ออกรายงาน</div>
+     <div class="sum"><div><b>${G.length}</b>ใบยืมวันนี้ (${bor.length} ชิ้น)</div><div><b>${full}</b>คืนครบ</div><div><b>${notFull}</b>ไม่ครบ/ยังไม่คืน</div><div><b>${ret.length}</b>คืนในวันนี้ (ชิ้น)</div><div><b>${open.length}</b>ค้างสะสมก่อนหน้า (ชิ้น)</div><div><b>${overN}</b>เกินกำหนด (ชิ้น)</div></div>
+     <h2>1. รายการที่ยืมในวันนี้</h2>${G.length ? `<table><tr><th>#</th><th>ผู้ยืม</th><th>เบอร์โทร</th><th>เวลายืม</th><th>อุปกรณ์</th><th>กำหนดคืน</th><th>ผลการคืน</th></tr>${rowsA}</table>` : '<p>ไม่มีการยืมในวันนี้</p>'}
+     <h2>2. ของค้างสะสมจากวันก่อนหน้า (ยังไม่คืน)</h2>${O.length ? `<table><tr><th>#</th><th>ผู้ยืม</th><th>เบอร์โทร</th><th>ยืมเมื่อ</th><th>อุปกรณ์ที่ค้าง</th><th>กำหนดคืน</th><th>สถานะ</th></tr>${rowsB}</table>` : '<p>ไม่มีของค้างสะสม</p>'}
+     <div class="sign"><div>ผู้จัดทำรายงาน</div><div>ผู้ตรวจสอบ</div></div>`;
+    const old = document.title; document.title = 'รายงานยืม-คืน ' + day;
+    const done = () => { document.title = old; $('#rpt').innerHTML = ''; removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done); setTimeout(() => print(), 150);
+  } catch(e){ toast('สร้างรายงานไม่สำเร็จ: ' + e.message); }
+}
+
+/* ===== เกินกำหนด ===== */
+function Over(){
+  const now = Date.now(), L = tools.filter(t => t.status==='borrowed' && ms(t.dueAt) < now).sort((a,b) => ms(a.dueAt) - ms(b.dueAt));
+  if (!L.length) return `<p class="empty">ไม่มีรายการเกินกำหนด</p>`;
+  return `<div class="tbl"><table><tr><th>อุปกรณ์</th><th>ผู้ยืม</th><th>เบอร์โทร</th><th>กำหนดคืน</th><th>เกิน</th><th>จัดการ</th></tr>` +
+   L.map(t => `<tr><td>${esc(t.name)}<br><small>${esc(C(t))} ${esc(LOC(t.shelf))}</small></td><td>${esc(t.borrowerName)}<br><small>${esc(t.borrowerDept)}</small></td>
+   <td><a href="tel:${esc(t.borrowerPhone)}">${esc(t.borrowerPhone)}</a></td><td>${fmtD(t.dueAt)}</td><td class="late">${Math.ceil((now - ms(t.dueAt))/864e5)} วัน</td><td><button class="btn sm" onclick="extendDue('${t.id}')">ต่อวันคืน</button></td></tr>`).join('') + `</table></div>`;
+}
+
+{ const c = readCache(); if (c) { tools = c; loaded = true; } }
+render();
+</script>
+</body>
+</html>
